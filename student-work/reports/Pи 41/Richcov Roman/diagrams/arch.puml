@@ -1,0 +1,43 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * **id** : serial <<PK>>
+  --
+  * full_name : varchar(150)
+  * email : varchar(100) <<UQ>>
+    created_at : timestamp
+}
+
+entity "venues" as venues {
+  * **id** : serial <<PK>>
+  --
+  * name : varchar(200)
+  * address : text
+  * capacity : int
+}
+
+entity "events" as events {
+  * **id** : serial <<PK>>
+  --
+  * title : varchar(250)
+  * venue_id : int <<FK>>
+  * organizer_id : int <<FK>>
+  * start_time : timestamp
+  * end_time : timestamp
+}
+
+entity "event_registrations" as reg {
+  * **event_id** : int <<PK, FK>>
+  * **user_id** : int <<PK, FK>>
+  --
+    registered_at : timestamp
+    status : varchar(20)
+}
+
+venues ||--o{ events : "проводится в"
+users ||--o{ events : "организует"
+events ||--o{ reg : "включает"
+users ||--o{ reg : "записывается"
+@enduml

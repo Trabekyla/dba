@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: booking_db
+    environment:
+      POSTGRES_DB: booking
+      POSTGRES_USER: dba_user
+      POSTGRES_PASSWORD: dba_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./sql/demo.sql:/docker-entrypoint-initdb.d/demo.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dba_user -d booking"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  schemaspy:
+    image: schemaspy/schemaspy:latest
+    container_name: booking_erd_gen
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./output:/output
+    command:
+      - "-t"
+      - "pgsql11"
+      - "-host"
+      - "postgres"
+      - "-port"
+      - "5432"
+      - "-db"
+      - "booking"
+      - "-u"
+      - "dba_user"
+      - "-p"
+      - "dba_password"
+      - "-s"
+      - "public"
